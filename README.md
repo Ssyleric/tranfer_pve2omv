@@ -1,69 +1,69 @@
-# 📂 Script de Transfert PVE → OMV
+# 📂 PVE → OMV transfer script
 
-Ce script bash automatise le transfert de fichiers depuis des répertoires locaux sur un serveur **Proxmox VE** (`/serie_music/...`) vers un NAS distant monté en **NFS** (via `/mnt/pve/...`, exporté par OMV).
+This bash script automates the transfer of files from local directories on a **Proxmox VE** server (`/serie_music/...`) to a remote NAS mounted through **NFS** (via `/mnt/pve/...`, exported by OMV).
 
-Il traite trois catégories : **Anime**, **Série** et **Musique**, en prenant en charge les permissions, les problèmes d'encodage, et en générant un rapport détaillé.
-
----
-
-## 🛠️ Fonctionnalités
-
-- 📁 **Transfert automatique** des fichiers avec `rsync`
-- ✅ **Vérification des répertoires** source et destination
-- 🔐 **Système de verrouillage** pour éviter les exécutions simultanées
-- 🧹 **Suppression des fichiers sources** après copie réussie
-- 🔧 **Réglage des permissions** (`chmod 777`, `chown 911:911`)
-- 🧾 **Rapport de transfert** affiché à la fin
-- 📝 **Log dédié pour la musique** en cas d’erreur (`/tmp/rsync_music.log`)
+It processes three categories: **Anime**, **Series** and **Music**, with management of the permissions and of the encoding problems, and it generates a detailed report.
 
 ---
 
-## 📂 Structure des répertoires
+## 🛠️ Features
 
-| Catégorie | Source (PVE)            | Destination (OMV via NFS)       |
+- 📁 **Automatic transfer** of the files with `rsync`
+- ✅ **Check of the source and destination directories**
+- 🔐 **Locking system** to avoid simultaneous runs
+- 🧹 **Deletion of the source files** after a successful copy
+- 🔧 **Permission settings** (`chmod 777`, `chown 911:911`)
+- 🧾 **Transfer report** displayed at the end
+- 📝 **Dedicated log for the music** in case of error (`/tmp/rsync_music.log`)
+
+---
+
+## 📂 Directory structure
+
+| Category | Source (PVE) | Destination (OMV via NFS) |
 |-----------|--------------------------|----------------------------------|
 | Anime     | `/serie_music/anime`     | `/mnt/pve/TVshows/Anime`        |
-| Série     | `/serie_music/serie`     | `/mnt/pve/TVshows/Serie`        |
-| Musique   | `/serie_music/music`     | `/mnt/pve/Music`                |
+| Series | `/serie_music/serie` | `/mnt/pve/TVshows/Serie` |
+| Music | `/serie_music/music` | `/mnt/pve/Music` |
 
 ---
 
-## 🚀 Exécution
+## 🚀 Execution
 
 ```bash
 bash transfert_anime-music-serie.sh
 ```
 
-⚠️ Si un transfert est déjà en cours, le script refusera de s'exécuter (grâce à un fichier de verrou `/tmp/pve2omvtransfert.lock`).
+⚠️ If a transfer is already running, the script refuses to run (thanks to a lock file `/tmp/pve2omvtransfert.lock`).
 
 ---
 
-## 📆 Dépendances
+## 📆 Dependencies
 
 - `rsync`
 - `bash`
-- Accès à `/mnt/pve/...` (ex : NFS monté depuis OMV)
-- Utilisateur ayant les droits de lecture sur les dossiers source et d’écriture sur les dossiers de destination
+- Access to `/mnt/pve/...` (e.g.: NFS mounted from OMV)
+- User with read rights on the source folders and write rights on the destination folders
 
 ---
 
-## 🛡️ Gestion des erreurs
+## 🛡️ Error handling
 
-- Si un répertoire source est vide ou inexistant ➔ info dans le rapport.
-- Si `rsync` échoue (notamment sur des caractères spéciaux en musique), les erreurs sont loggées dans :
+- If a source directory is empty or does not exist ➔ information in the report.
+- If `rsync` fails (notably on special characters in the music), the errors are logged in:
   
   ```
   /tmp/rsync_music.log
   ```
 
-- Le script ne supprime les fichiers sources **qu’en cas de succès** de la copie.
+- The script deletes the source files **only in case of a successful** copy.
 
 ---
 
-## 🧹 Nettoyage automatique
+## 🧹 Automatic cleaning
 
-- Le fichier de verrou (`/tmp/pve2omvtransfert.lock`) est supprimé automatiquement à la fin de l'exécution.
-- En cas d’arrêt brutal, il peut rester et bloquer la relance : dans ce cas, supprime-le manuellement :
+- The lock file (`/tmp/pve2omvtransfert.lock`) is deleted automatically at the end of the run.
+- In case of a sudden stop, it can remain and block the next run: in this case, delete it manually:
 
   ```bash
   rm -f /tmp/pve2omvtransfert.lock
@@ -71,9 +71,9 @@ bash transfert_anime-music-serie.sh
 
 ---
 
-## 🔄 Relancer uniquement une catégorie
+## 🔄 Run only one category again
 
-Pour relancer uniquement la musique par exemple :
+To run only the music again, for example:
 
 ```bash
 bash -c '. ./transfert_anime-music-serie.sh; transfer_files "/serie_music/music" "/mnt/pve/Music" "Musique"'
@@ -81,14 +81,14 @@ bash -c '. ./transfert_anime-music-serie.sh; transfer_files "/serie_music/music"
 
 ---
 
-## 📝 À améliorer éventuellement
+## 📝 Possible improvements
 
-- Envoi de mail avec le rapport
-- Retry automatique des erreurs NFS
-- Archivage des logs
-- Options en ligne de commande pour ne traiter qu'une catégorie
+- Sending of an e-mail with the report
+- Automatic retry of the NFS errors
+- Archiving of the logs
+- Command-line options to process only one category
 
 ---
 
-> Fichier maintenu par l'utilisateur de Proxmox/OMV pour transferts planifiés.
+> File maintained by the Proxmox/OMV user for scheduled transfers.
 
